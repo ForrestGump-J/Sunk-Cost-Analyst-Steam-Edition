@@ -1,0 +1,44 @@
+<!DOCTYPE HTML>
+<html>
+    <head>
+        <title>Sunk-Cost Analyst</title>
+        <style>
+            body{ font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #1b2838; color: white; }
+            .input-box { padding: 10px; font-size: 16px; width: 300px; }
+            .btn { padding: 10px 20px; font-size: 16px; background: #66c0f4; border: none; cursor: pointer; }
+            .game-card { background: #2a475e; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        </style>
+    </head>
+    <body>
+        <h1>Sunk-Cost Analyst</h1>
+
+        <form method="POST">
+        {% csrf_token %}
+            <input type="text" name="steam_id" class="input-box" placeholder="Enter Steam ID (e.g., 76561198...)" required>
+            <button type="submit" class="btn">Analyze</button>
+        </form>
+
+        {%if error%}
+            <h3 style = "color: red;">{{error}}</h3>
+        {% endif %}
+
+        {% if games %}
+            <h2 style="color: #ff4d4d;">The Shame Report 📉</h2>
+            <h3>You have wasted roughly <span style="font-size: 1.5em;">{{ total_money_wasted }}</span> dollars on these unplayed games (only counts up to 25 games due to API limitations).</h3>
+        
+            {% for game in games %}
+                <div class="game-card">
+                    <strong>{{ game.name }}</strong>
+                    <br>
+                    Played: {{ game.playtime_forever }} minutes
+                    <br>
+                    {% if game.price == "Unknown" %}
+                        Price: Unknown
+                    {% else %}
+                        Cost: <span style="color: #ff9999;">${{ game.price }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </body>
+</html>
